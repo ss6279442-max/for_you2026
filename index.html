@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Love & Best Friend</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --pastel-white: #fdfcf0;
+            --pastel-pink: #ffb7b2;
+            --sky-blue: #a2d2ff;
+            --dark-blue: #4a90e2;
+            --text-main: #5e548e;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-white), var(--sky-blue));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Responsive Container */
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 20px auto;
+        }
+
+        .page { display: none; animation: fadeIn 0.8s ease-in-out; }
+        .active { display: flex; flex-direction: column; align-items: center; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { 
+            font-family: 'Dancing Script', cursive; 
+            font-size: clamp(1.8rem, 8vw, 2.5rem); 
+            margin-bottom: 15px; 
+            color: var(--dark-blue); 
+        }
+
+        img.main-gif { 
+            width: 100%; 
+            max-width: 220px; 
+            height: auto;
+            border-radius: 20px; 
+            margin-bottom: 20px; 
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            background: var(--pastel-pink);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            margin: 8px;
+            box-shadow: 0 4px 15px rgba(255, 183, 178, 0.4);
+            touch-action: manipulation;
+        }
+
+        button:hover { transform: scale(1.05); background: #ff9aa2; }
+
+        /* Gift Hub Grid - Responsive */
+        .gift-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .gift-item {
+            background: white;
+            padding: 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .gift-item:active { transform: scale(0.95); }
+        .gift-item img { width: 60px; height: 60px; object-fit: contain; }
+        .gift-item p { margin: 5px 0 0; font-weight: bold; font-size: 0.9rem; }
+
+        /* Full Screen Overlays */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--pastel-white);
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .overlay.active { display: flex; }
+
+        .letter-content {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 6px solid var(--pastel-pink);
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.2rem, 5vw, 1.5rem);
+            line-height: 1.5;
+            text-align: left;
+            max-width: 450px;
+            color: #444;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Music Grid - 2x2 for all screens */
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            max-width: 300px;
+        }
+        .music-grid img { width: 100%; border-radius: 10px; }
+
+        /* Mobile specific dodge logic fallback */
+        #no-btn { transition: 0.1s; }
+
+        @media (max-width: 400px) {
+            .container { padding: 15px; width: 85%; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="page1" class="page active">
+            <img class="main-gif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExam5lYjYxdjhmeTFoZGZoMjZkazAycjM5cWExc2xlcHkzbGl4bzgzZSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/5S3vlKQAgiVdO35YOk/giphy.gif">
+            <h1>Counting down for us...</h1>
+            <div id="timer" style="font-size: 1.5rem; font-weight: bold; margin: 15px 0; color: var(--dark-blue);"></div>
+            <button onclick="nextPage(2)">Next</button>
+        </div>
+
+        <div id="page2" class="page">
+            <img id="p2-img" class="main-gif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZXc3N3c1eHRpczg5bDdsajA5MXIzdGc3b21wdzh0Y3lkZWc1emo3dSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/qx3d4enif4rw3t5eng/giphy.gif">
+            <h1 id="p2-text">Hi my love, I got a surprise for you!</h1>
+            <div style="display: flex; gap: 10px; width: 100%; justify-content: center;">
+                <button onclick="nextPage(3)">Yes</button>
+                <button id="no-btn" onmouseover="dodgeNo()" onclick="dodgeNo()">No</button>
+            </div>
+        </div>
+
+        <div id="page3" class="page">
+            <img class="main-gif" src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExemFlbWxjaWVzMzhrejJzYnc0cTlrbDNucnd1d2Nvb2l0bmlmdHhtbyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/wIUQQ07BHzDry/giphy.gif">
+            <h1>Ready for 2026?</h1>
+            <button onclick="launchCelebrate()">Yes, I am Ready!</button>
+        </div>
+
+        <div id="page4" class="page">
+            <h1 style="font-size: clamp(2rem, 10vw, 3rem);">✨ HAPPY NEW YEAR! ✨</h1>
+            <p>Every year with you is a dream come true.</p>
+            <button onclick="nextPage(5)">Open Your Gifts 🎁</button>
+        </div>
+
+        <div id="page5" class="page">
+            <h1>Choose a Gift</h1>
+            <div class="gift-grid">
+                <div class="gift-item" onclick="openGift('view-letter')">
+                    <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcWxndmx4cGppYXU1YTh2eWc0cWpwMTlhNmkyZXp2b2l6dmFmNzZtbSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/Kxsb5pXSyoLkpShldH/giphy.gif">
+                    <p>Letter</p>
+                </div>
+                <div class="gift-item" onclick="openGift('view-bouquet')">
+                    <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2prdmpiMXZmb3QxYWRsNm1vbWI1N3N5azZvd2IzcHZtMnAzenhkbiZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/IiYsGHhE3wwd9yx9Ko/giphy.gif">
+                    <p>Flowers</p>
+                </div>
+                <div class="gift-item" onclick="openGift('view-moments')">
+                    <img src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3a2tod2JhZHNtMWgycmZ0bWllNXhwaTZ1MHFqeWlkZzF5d3JydndocCZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/jz5cTkM8m9oeXZaL4k/giphy.gif">
+                    <p>Moments</p>
+                </div>
+                <div class="gift-item" onclick="openGift('view-music')">
+                    <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmhsd2I1eDMweHVuNDJyb2UxejJlcmg5NGc4bndjdjR5d3lnbzU4YSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/U3D4DHR7trnOrh26uA/giphy.gif">
+                    <p>Music</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-letter" class="overlay">
+        <div class="letter-content">
+            My Dearest Love,<br><br>
+            They say the best kind of love is the one that starts with being <b>best friends</b>. That's exactly why us being together is so special.<br><br>
+            Thank you for being my person—the one I can tell anything to and the one I can't wait to see every day. As we enter 2026, I promise to keep being your biggest fan and your best friend forever.<br><br>
+            I love you endlessly! ❤️
+        </div>
+        <button onclick="closeGift()">Back</button>
+    </div>
+
+    <div id="view-bouquet" class="overlay">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2prdmpiMXZmb3QxYWRsNm1vbWI1N3N5azZvd2IzcHZtMnAzenhkbiZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/IiYsGHhE3wwd9yx9Ko/giphy.gif" style="width: 200px;">
+        <h1>Flowers for my love! 💐</h1>
+        <button onclick="closeGift()">Back</button>
+    </div>
+
+    <div id="view-moments" class="overlay">
+        <h1>Our Best Moments</h1>
+        <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=400" style="width:250px; border: 10px solid white; transform: rotate(-3deg); box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <p>You make life beautiful. 📸</p>
+        <button onclick="closeGift()">Back</button>
+    </div>
+
+    <div id="view-music" class="overlay">
+        <h1>The Vibe 🎵</h1>
+        <div class="music-grid">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmhsd2I1eDMweHVuNDJyb2UxejJlcmg5NGc4bndjdjR5d3lnbzU4YSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/U3D4DHR7trnOrh26uA/giphy.gif">
+            <img src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3N2d5ZnR6NGFxeTZsdGoyN2kxaXNjb28zNDkyZGpkYXR1ZDJpcWFtNCZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/DMdPv9V15sehqWLdF6/giphy.gif">
+            <img src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bjhwN2h5MjF3MzMzdnhnNzU4M2Fna2J0YjF5MmgxbTEya3dqZXFqdCZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/Ik4qpMUSNHJ5nu70Q3/giphy.gif">
+            <img src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3OWdnMnRmcWJweXB3Z2E5MXh6Z2Z6NnoxZmkwaWx6aG53eDc5Zm40cyZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/ZplfsVqmjrtxp5L0uY/giphy.gif">
+        </div>
+        <button onclick="closeGift()">Back</button>
+    </div>
+
+    <script>
+        function nextPage(num) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + num).classList.add('active');
+        }
+
+        function dodgeNo() {
+            const btn = document.getElementById('no-btn');
+            const img = document.getElementById('p2-img');
+            const txt = document.getElementById('p2-text');
+            img.src = "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bnJkd3QxdTM3bm9nbTd0cGQ2cHVoOTM2bDNtMjJrNWNsbWc3NmdmOCZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/0jX3XiW2ABBXYmxKfw/giphy.gif";
+            txt.innerText = "How dare you! 🔪";
+
+            const padding = 50;
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth - padding);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight - padding);
+            
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function launchCelebrate() {
+            nextPage(4);
+            const duration = 10 * 1000;
+            const animationEnd = Date.now() + duration;
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                confetti({ 
+                    particleCount: 40, 
+                    spread: 70, 
+                    origin: { y: 0.6 },
+                    colors: ['#ffb7b2', '#a2d2ff', '#ffffff']
+                });
+            }, 300);
+        }
+
+        function openGift(id) { document.getElementById(id).classList.add('active'); }
+        function closeGift() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('active')); }
+
+        function startTimer() {
+            const target = new Date("Jan 1, 2026 00:00:00").getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const diff = target - now;
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const m = Math.floor((diff / 1000 / 60) % 60);
+                const s = Math.floor((diff / 1000) % 60);
+                document.getElementById('timer').innerText = `${d}d ${h}h ${m}m ${s}s`;
+            }, 1000);
+        }
+        startTimer();
+    </script>
+</body>
+</html>
